@@ -1,4 +1,4 @@
-.PHONY: build install clean dev frontend backend test test-changed test-e2e test-prom-engine test-chart lint help restart restart-fe kill watch-backend watch-frontend loadtest bench-relationships
+.PHONY: build install clean dev frontend backend test test-changed gitleaks-rules test-e2e test-prom-engine test-chart lint help restart restart-fe kill watch-backend watch-frontend loadtest bench-relationships
 .PHONY: calico-demo calico-demo-down calico-demo-status
 .PHONY: kueue-demo kueue-demo-down kueue-demo-status kueue-demo-verify
 .PHONY: cilium-demo cilium-demo-down cilium-demo-status
@@ -164,6 +164,12 @@ test:
 # for changed frontend files. BASE defaults to origin/main. Not a completion check.
 test-changed:
 	./scripts/test-changed.sh $(BASE)
+
+# Regenerate pkg/ai/context/redact_gitleaks.go from gitleaks' rules at
+# GITLEAKS_REF (the rules cmd/gitleaksgen lists). Bump the ref to update.
+GITLEAKS_REF ?= 5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c
+gitleaks-rules:
+	curl -fsSL https://raw.githubusercontent.com/gitleaks/gitleaks/$(GITLEAKS_REF)/config/gitleaks.toml | go run ./cmd/gitleaksgen -ref $(GITLEAKS_REF)
 
 # Run e2e tests against the current kubeconfig cluster (on-demand, not in CI)
 test-e2e:

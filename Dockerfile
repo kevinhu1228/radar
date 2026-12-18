@@ -71,6 +71,8 @@ LABEL org.opencontainers.image.vendor="Skyhook"
 LABEL io.modelcontextprotocol.server.name="io.github.skyhook-io/radar"
 
 COPY --from=backend-builder /radar /radar
+# The notice of the gitleaks rules built into it (pkg/ai/context/redact_gitleaks.go).
+COPY LICENSE-gitleaks /licenses/LICENSE-gitleaks
 
 EXPOSE 9280
 USER nonroot:nonroot
@@ -95,6 +97,8 @@ LABEL io.modelcontextprotocol.server.name="io.github.skyhook-io/radar"
 
 ARG TARGETARCH
 COPY radar-${TARGETARCH} /radar
+# The notice of the gitleaks rules built into it (pkg/ai/context/redact_gitleaks.go).
+COPY LICENSE-gitleaks /licenses/LICENSE-gitleaks
 
 EXPOSE 9280
 USER nonroot:nonroot

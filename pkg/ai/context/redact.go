@@ -1,8 +1,11 @@
 package context
 
 import (
+	"math"
 	"regexp"
+	"slices"
 	"strings"
+	"sync"
 )
 
 // secretPattern is a redaction regex plus the literal strings it cannot
@@ -25,6 +28,13 @@ type secretPattern struct {
 	value *regexp.Regexp
 	// allow: a value one of these matches stays.
 	allow []*regexp.Regexp
+	// minEntropy, when set, is the least Shannon entropy (bits per
+	// character) the value needs to be redacted: gitleaks' rule check.
+	minEntropy float64
+	// wholeToken: a match followed by a letter, digit, '_' or '-' is part
+	// of a longer string, not a token, and stays. It is checked after the
+	// match, not matched, so the next token's boundary is still there.
+	wholeToken bool
 }
 
 func newSecretPattern(expr string, literals ...string) secretPattern {
@@ -52,7 +62,7 @@ const tokenStartAfterBackslash = `(?:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\
 // false-positive rate, so they're safe to run over arbitrary CRD string values.
 // A pattern with capture groups redacts only its last group (the value),
 // keeping the key.
-var highConfidenceSecretPatterns = []secretPattern{
+var highConfidenceSecretPatterns = slices.Concat([]secretPattern{
 	// PEM private keys through their END line, or, when truncated, through
 	// the base64 lines that follow. First, so no token rule marks up a key
 	// body before it is matched whole. The body class excludes quotes so a
@@ -60,34 +70,43 @@ var highConfidenceSecretPatterns = []secretPattern{
 	// truncated body continues only on a new line, so prose naming the
 	// header survives. Certificates are public and stay.
 	newSecretPattern(`-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----(?:[A-Za-z0-9+/=\s\\:,-]*?-----END [A-Z0-9 ]*PRIVATE KEY-----|(?:(?:[ \t]*(?:\r?\n|\\[nr]))+[ \t]*[A-Za-z0-9+/=]{16,})*)`, "PRIVATE KEY-----"),
-	newSecretPattern(tokenStartAfterBackslash+`(sk-ant-[A-Za-z0-9_-]{20,})`, "sk-ant-"),                // Anthropic API keys
-	newSecretPattern(tokenStartAfterBackslash+`(sk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{20,})`, "sk-"), // OpenAI project/service/admin keys
-	newSecretPattern(`sk-[A-Za-z0-9]{20,}`, "sk-"),                  // OpenAI API keys
-	newSecretPattern(`ghp_[A-Za-z0-9]{36,}`, "ghp_"),                // GitHub personal access tokens
-	newSecretPattern(`gho_[A-Za-z0-9]{36,}`, "gho_"),                // GitHub OAuth tokens
-	newSecretPattern(`ghs_[A-Za-z0-9]{36,}`, "ghs_"),                // GitHub App installation tokens
-	newSecretPattern(`ghu_[A-Za-z0-9]{36,}`, "ghu_"),                // GitHub user-to-server tokens
-	newSecretPattern(`ghr_[A-Za-z0-9]{36,}`, "ghr_"),                // GitHub refresh tokens
-	newSecretPattern(`github_pat_[A-Za-z0-9_]{22,}`, "github_pat_"), // GitHub fine-grained PATs
-	gitlabTokenPattern, // GitLab personal, deploy, runner and pipeline-trigger tokens, with a routable suffix
-	newSecretPattern(tokenStartAfterBackslash+`(AIza[0-9A-Za-z_-]{35})`, "AIza"),                   // Google API keys
-	newSecretPattern(tokenStartAfterBackslash+`(SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43})`, "SG."), // SendGrid API keys
-	newSecretPattern(tokenStart+`(npm_[A-Za-z0-9]{36})`, "npm_"),                                   // npm access tokens
-	azureAccountKeyPattern, // Azure connection-string keys
-	newSecretPattern(`(?:AKIA|ASIA)[A-Z0-9]{16}`, "AKIA", "ASIA"), // AWS access key IDs
-	newFoldSecretPattern(`(?i)bearer\s+(?:[A-Za-z0-9\-._~+/]*\[REDACTED\](?:\[REDACTED\]|[A-Za-z0-9\-._~+/=])*|[A-Za-z0-9\-._~+/]{20,}[A-Za-z0-9\-._~+/=]*)`, "bearer"), // Bearer tokens
-	newSecretPattern(tokenStartAfterBackslash+`(xox[abposr]-[A-Za-z0-9-]{10,})`, "xox"),                                                                                 // Slack tokens
-	newSecretPattern(tokenStartAfterBackslash+`(xapp-[A-Za-z0-9-]{10,})`, "xapp-"),                                                                                      // Slack app-level tokens
-	newSecretPattern(`(hooks\.slack\.com/services/)([A-Za-z0-9/_-]+)`, "hooks.slack.com/services/"),                                                                     // Slack incoming webhooks
-	newSecretPattern(tokenStartAfterBackslash+`(sk_(?:live|test)_[A-Za-z0-9]{16,})`, "sk_live_", "sk_test_"),                                                            // Stripe secret/restricted keys
-	newSecretPattern(tokenStart+`(rk_(?:live|test)_[A-Za-z0-9]{16,})`, "rk_live_", "rk_test_"),
-	newSecretPattern(tokenStartAfterBackslash+`(whsec_[A-Za-z0-9+/=]{20,})`, "whsec_"),                                          // Stripe webhook secrets
-	newSecretPattern(tokenStartAfterBackslash+`(eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})`, "eyJ"),         // JWTs
-	newFoldSecretPattern(`(?i)(aws_?secret_?access_?key["']?[ \t]*[=:][ \t]*["']?)([A-Za-z0-9/+]{40,}=*)`, "secret"),            // AWS secret access keys
-	newFoldSecretPattern(`(?i)((?:password|passwd|passphrase)[=:][ \t]*)("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\S+)`, "pass"), // password= values on the same line, any length
-	newFoldSecretPattern(`(?i)((?:password|passwd|passphrase)[=:][ \t]*\r?\n\s*)(\S{8,})`, "pass"),                              // password: then a value on a later line
-	newSecretPattern(`\$(?:apr1|2[aby]|5|6)\$[./A-Za-z0-9$]{8,}`, "$"),                                                          // htpasswd/crypt hashes (basicAuth users)
-}
+	// JWTs whole, before a provider rule can take their signature for a
+	// token (a Square EAAA… signature left the header and claims shown).
+	newSecretPattern(tokenStartAfterBackslash+`(eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})`, "eyJ"), // JWTs
+},
+	// gitleaks' rules next: each matches one provider's whole token, which
+	// a generic rule (Bearer, below) could cut short and leave its rest
+	// shown (Bearer sntrys_…==_<secret>).
+	gitleaksSecretPatterns,
+	[]secretPattern{
+		newSecretPattern(tokenStartAfterBackslash+`(sk-ant-[A-Za-z0-9_-]{20,})`, "sk-ant-"),                // Anthropic API keys
+		newSecretPattern(tokenStartAfterBackslash+`(sk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{20,})`, "sk-"), // OpenAI project/service/admin keys
+		newSecretPattern(`sk-[A-Za-z0-9]{20,}`, "sk-"),                                                     // OpenAI API keys
+		newSecretPattern(`ghp_[A-Za-z0-9]{36,}`, "ghp_"),                                                   // GitHub personal access tokens
+		newSecretPattern(`gho_[A-Za-z0-9]{36,}`, "gho_"),                                                   // GitHub OAuth tokens
+		newSecretPattern(`ghs_[A-Za-z0-9]{36,}`, "ghs_"),                                                   // GitHub App installation tokens
+		newSecretPattern(`ghu_[A-Za-z0-9]{36,}`, "ghu_"),                                                   // GitHub user-to-server tokens
+		newSecretPattern(`ghr_[A-Za-z0-9]{36,}`, "ghr_"),                                                   // GitHub refresh tokens
+		newSecretPattern(`github_pat_[A-Za-z0-9_]{22,}`, "github_pat_"),                                    // GitHub fine-grained PATs
+		gitlabTokenPattern, // GitLab personal, deploy, runner and pipeline-trigger tokens, with a routable suffix
+		newSecretPattern(tokenStartAfterBackslash+`(AIza[0-9A-Za-z_-]{35})`, "AIza"),                   // Google API keys
+		newSecretPattern(tokenStartAfterBackslash+`(SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43})`, "SG."), // SendGrid API keys
+		newSecretPattern(tokenStart+`(npm_[A-Za-z0-9]{36})`, "npm_"),                                   // npm access tokens
+		azureAccountKeyPattern, // Azure connection-string keys
+		newSecretPattern(`(?:AKIA|ASIA)[A-Z0-9]{16}`, "AKIA", "ASIA"), // AWS access key IDs
+		newFoldSecretPattern(`(?i)bearer\s+(?:[A-Za-z0-9\-._~+/]*\[REDACTED\](?:\[REDACTED\]|[A-Za-z0-9\-._~+/=])*|[A-Za-z0-9\-._~+/]{20,}[A-Za-z0-9\-._~+/=]*)`, "bearer"), // Bearer tokens
+		newSecretPattern(tokenStartAfterBackslash+`(xox[abposr]-[A-Za-z0-9-]{10,})`, "xox"),                                                                                 // Slack tokens
+		newSecretPattern(tokenStartAfterBackslash+`(xapp-[A-Za-z0-9-]{10,})`, "xapp-"),                                                                                      // Slack app-level tokens
+		newSecretPattern(`(hooks\.slack\.com/services/)([A-Za-z0-9/_-]+)`, "hooks.slack.com/services/"),                                                                     // Slack incoming webhooks
+		newSecretPattern(tokenStartAfterBackslash+`(sk_(?:live|test)_[A-Za-z0-9]{16,})`, "sk_live_", "sk_test_"),                                                            // Stripe secret/restricted keys
+		newSecretPattern(tokenStart+`(rk_(?:live|test)_[A-Za-z0-9]{16,})`, "rk_live_", "rk_test_"),
+		newSecretPattern(tokenStartAfterBackslash+`(whsec_[A-Za-z0-9+/=]{20,})`, "whsec_"),                                          // Stripe webhook secrets
+		newFoldSecretPattern(`(?i)(aws_?secret_?access_?key["']?[ \t]*[=:][ \t]*["']?)([A-Za-z0-9/+]{40,}=*)`, "secret"),            // AWS secret access keys
+		newFoldSecretPattern(`(?i)((?:password|passwd|passphrase)[=:][ \t]*)("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\S+)`, "pass"), // password= values on the same line, any length
+		newFoldSecretPattern(`(?i)((?:password|passwd|passphrase)[=:][ \t]*\r?\n\s*)(\S{8,})`, "pass"),                              // password: then a value on a later line
+		newSecretPattern(`\$(?:apr1|2[aby]|5|6)\$[./A-Za-z0-9$]{8,}`, "$"),                                                          // htpasswd/crypt hashes (basicAuth users)
+	},
+)
 
 // envSecretAssignmentPattern matches env-style assignments (DB_PASS=…,
 // STRIPE_API_KEY: …). Upper-case only, and only in free text: lower-case
@@ -233,33 +252,27 @@ func applyPatterns(text string, patterns []secretPattern) string {
 // only "[REDACTED]", which holds no literal and, being bracketed, cannot
 // join its neighbours into one.
 func applyPatternsChecked(text string, patterns []secretPattern, skipAbsent bool) string {
-	var lower string
-	lowered := false
-	// Go's case folding maps a few non-ASCII runes to ASCII letters (the
-	// Kelvin sign to k, the long s to s), which strings.ToLower does not
-	// always do, so case-insensitive literals are checked on ASCII text only.
-	ascii := isASCII(text)
-	present := func(p secretPattern) bool {
+	set := literalSetFor(patterns)
+	var found literalBits
+	if skipAbsent {
+		found = set.find(text)
+	}
+	// Go's case folding maps two non-ASCII runes to ASCII letters, the
+	// Kelvin sign to k and the long s to s; text holding either runs every
+	// case-insensitive pattern.
+	foldAll := strings.Contains(text, "\u212a") || strings.Contains(text, "\u017f")
+	// present(i) reports whether the text holds a literal of pattern i of
+	// credentialURLPattern, basicAuthHeaderPattern, patterns...
+	present := func(i int) bool {
 		if !skipAbsent {
 			return true
 		}
-		for _, l := range p.literals {
-			if strings.Contains(text, l) {
-				return true
-			}
-		}
-		if len(p.foldLiterals) == 0 {
-			return false
-		}
-		if !ascii {
+		m := &set.masks[i]
+		if found.any(m.exact) || found.any(m.fold) || m.fold != (literalBits{}) && foldAll {
 			return true
 		}
-		if !lowered {
-			lower = strings.ToLower(text)
-			lowered = true
-		}
-		for _, l := range p.foldLiterals {
-			if strings.Contains(lower, l) {
+		for _, l := range m.short {
+			if strings.Contains(text, l) {
 				return true
 			}
 		}
@@ -267,7 +280,7 @@ func applyPatternsChecked(text string, patterns []secretPattern, skipAbsent bool
 	}
 
 	result := text
-	if present(credentialURLPattern) {
+	if present(0) {
 		re := credentialURLPattern.re
 		result = replaceAllSubmatchFunc(re, result, func(match string, loc []int, _ string) string {
 			parts := make([]string, 4)
@@ -281,11 +294,11 @@ func applyPatternsChecked(text string, patterns []secretPattern, skipAbsent bool
 			return parts[1] + "://" + parts[2] + "[REDACTED]@" + parts[3]
 		})
 	}
-	if present(basicAuthHeaderPattern) {
+	if present(1) {
 		result = basicAuthHeaderPattern.re.ReplaceAllString(result, "${1}[REDACTED]")
 	}
-	for _, p := range patterns {
-		if !present(p) {
+	for i, p := range patterns {
+		if !present(i + 2) {
 			continue
 		}
 		pattern := p.re
@@ -324,6 +337,12 @@ func applyPatternsChecked(text string, patterns []secretPattern, skipAbsent bool
 					}
 					end = loc[2*n] + len(v)
 				}
+				if p.wholeToken && after != "" && isTokenByte(after[0]) {
+					return match
+				}
+				if p.minEntropy > 0 && shannonEntropy(v) < p.minEntropy {
+					return match
+				}
 				for _, a := range p.allow {
 					if a.MatchString(v) {
 						return match
@@ -339,6 +358,28 @@ func applyPatternsChecked(text string, patterns []secretPattern, skipAbsent bool
 		})
 	}
 	return result
+}
+
+// isTokenByte reports whether c is an ASCII letter or digit, '_' or '-'.
+func isTokenByte(c byte) bool {
+	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '-'
+}
+
+// shannonEntropy is v's Shannon entropy in bits per byte, as gitleaks
+// computes it.
+func shannonEntropy(v string) float64 {
+	var counts [256]int
+	for i := 0; i < len(v); i++ {
+		counts[v[i]]++
+	}
+	var h float64
+	for _, c := range counts {
+		if c > 0 {
+			f := float64(c) / float64(len(v))
+			h -= f * math.Log2(f)
+		}
+	}
+	return h
 }
 
 // isTemplate reports whether a value holds a substitution still to be
@@ -409,9 +450,131 @@ func replaceAllSubmatchFunc(re *regexp.Regexp, s string, fn func(match string, l
 	return b.String()
 }
 
-func isASCII(s string) bool {
-	for i := 0; i < len(s); i++ {
-		if s[i] >= 0x80 {
+// literalSet finds, in one pass over a text, which literals of a list of
+// patterns it holds. Checking each literal with strings.Contains took a
+// pass per literal, which with gitleaks' rules cost more than the
+// patterns that then ran.
+type literalSet struct {
+	lits  []string // lower case when fold
+	fold  []bool
+	byKey map[uint16][]int // first two bytes, ASCII lower case: literal ids
+	keys  [1 << 10]uint64  // bit k set: byKey has k
+	masks []literalMasks   // per pattern
+}
+
+// literalBits is a set of literal ids.
+type literalBits [4]uint64
+
+func (b *literalBits) add(id int)            { b[id>>6] |= 1 << (id & 63) }
+func (b literalBits) any(m literalBits) bool { return b[0]&m[0]|b[1]&m[1]|b[2]&m[2]|b[3]&m[3] != 0 }
+
+type literalMasks struct {
+	exact, fold literalBits
+	// short holds one-byte literals, checked with strings.Contains.
+	short []string
+}
+
+type literalSetKey struct {
+	first *secretPattern
+	n     int
+}
+
+var literalSets sync.Map // literalSetKey: *literalSet
+
+// literalSetFor is the literalSet of credentialURLPattern,
+// basicAuthHeaderPattern and patterns, built once per list.
+func literalSetFor(patterns []secretPattern) *literalSet {
+	key := literalSetKey{n: len(patterns)}
+	if len(patterns) > 0 {
+		key.first = &patterns[0]
+	}
+	if s, ok := literalSets.Load(key); ok {
+		return s.(*literalSet)
+	}
+	all := append([]secretPattern{credentialURLPattern, basicAuthHeaderPattern}, patterns...)
+	s := &literalSet{byKey: map[uint16][]int{}}
+	ids := map[string]int{}
+	id := func(lit string, fold bool) int {
+		k := lit
+		if fold {
+			k = "\x00" + lit
+		}
+		if i, ok := ids[k]; ok {
+			return i
+		}
+		i := len(s.lits)
+		if i >= len(literalBits{})*64 {
+			panic("redact: too many pattern literals")
+		}
+		for j := 0; j < len(lit); j++ {
+			if lit[j] >= 0x80 || fold && lit[j] != lowerASCII(lit[j]) {
+				panic("redact: literal " + lit + " is not ASCII, or a fold literal not lower case")
+			}
+		}
+		ids[k] = i
+		s.lits = append(s.lits, lit)
+		s.fold = append(s.fold, fold)
+		key := uint16(lowerASCII(lit[0]))<<8 | uint16(lowerASCII(lit[1]))
+		s.byKey[key] = append(s.byKey[key], i)
+		s.keys[key>>6] |= 1 << (key & 63)
+		return i
+	}
+	for _, p := range all {
+		var m literalMasks
+		for _, l := range p.literals {
+			if len(l) < 2 {
+				m.short = append(m.short, l)
+			} else {
+				m.exact.add(id(l, false))
+			}
+		}
+		for _, l := range p.foldLiterals {
+			if len(l) < 2 {
+				panic("redact: fold literal " + l + " is shorter than two bytes")
+			}
+			m.fold.add(id(l, true))
+		}
+		s.masks = append(s.masks, m)
+	}
+	actual, _ := literalSets.LoadOrStore(key, s)
+	return actual.(*literalSet)
+}
+
+// find returns the ids of the literals text holds: case-sensitive ones
+// as they are, the others in any ASCII case.
+func (s *literalSet) find(text string) literalBits {
+	var found literalBits
+	for i := 0; i+1 < len(text); i++ {
+		key := uint16(lowerASCII(text[i]))<<8 | uint16(lowerASCII(text[i+1]))
+		if s.keys[key>>6]&(1<<(key&63)) == 0 {
+			continue
+		}
+		for _, id := range s.byKey[key] {
+			lit := s.lits[id]
+			if len(text)-i < len(lit) {
+				continue
+			}
+			w := text[i : i+len(lit)]
+			if s.fold[id] && equalFoldASCII(w, lit) || !s.fold[id] && w == lit {
+				found.add(id)
+			}
+		}
+	}
+	return found
+}
+
+func lowerASCII(c byte) byte {
+	if 'A' <= c && c <= 'Z' {
+		return c + 'a' - 'A'
+	}
+	return c
+}
+
+// equalFoldASCII reports whether w is lower, a lower-case ASCII string,
+// in any ASCII case.
+func equalFoldASCII(w, lower string) bool {
+	for i := 0; i < len(w); i++ {
+		if lowerASCII(w[i]) != lower[i] {
 			return false
 		}
 	}

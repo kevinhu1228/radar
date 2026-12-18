@@ -36,54 +36,54 @@ import "regexp"
 var gitleaksSecretPatterns = []secretPattern{
 	// 1password-secret-key
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(A3-[A-Z0-9]{6}-(?:(?:[A-Z0-9]{11})|(?:[A-Z0-9]{6}-[A-Z0-9]{5}))-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(A3-[A-Z0-9]{6}-(?:(?:[A-Z0-9]{11})|(?:[A-Z0-9]{6}-[A-Z0-9]{5}))-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5})`),
 		literals:   []string{"A3-"},
 		wholeToken: true,
 		minEntropy: 3.8,
 	},
 	// 1password-service-account-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(ops_eyJ[a-zA-Z0-9+/]{250,}={0,3})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(ops_eyJ[a-zA-Z0-9+/]{250,}={0,3})`),
 		literals:   []string{"ops_eyJ"},
 		wholeToken: true,
 		minEntropy: 4,
 	},
 	// adobe-client-secret
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(p8e-(?i)[a-z0-9]{32})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(p8e-(?i)[a-z0-9]{32})`),
 		literals:   []string{"p8e-"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// age-secret-key
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58})`),
 		literals:   []string{"AGE-SECRET-KEY-1"},
 		wholeToken: true,
 	},
 	// airtable-personnal-access-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pat[[:alnum:]]{14}\.[a-f0-9]{64})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pat[[:alnum:]]{14}\.[a-f0-9]{64})`),
 		literals:   []string{"pat"},
 		wholeToken: true,
 	},
 	// alibaba-access-key-id
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(LTAI(?i)[a-z0-9]{20})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(LTAI(?i)[a-z0-9]{20})`),
 		literals:   []string{"LTAI"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// artifactory-api-key
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(AKCp[A-Za-z0-9]{69})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(AKCp[A-Za-z0-9]{69})`),
 		literals:   []string{"AKCp"},
 		wholeToken: true,
 		minEntropy: 4.5,
 	},
 	// aws-amazon-bedrock-api-key-long-lived
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(ABSK[A-Za-z0-9+/]{109,269}={0,2})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(ABSK[A-Za-z0-9+/]{109,269}={0,2})`),
 		literals:   []string{"ABSK"},
 		wholeToken: true,
 		minEntropy: 3,
@@ -104,97 +104,97 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// clojars-api-token
 	{
-		re:           regexp.MustCompile(`(?i)(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(CLOJARS_[a-z0-9]{60})`),
+		re:           regexp.MustCompile(`(?i)(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(CLOJARS_[a-z0-9]{60})`),
 		foldLiterals: []string{"clojars_"},
 		wholeToken:   true,
 		minEntropy:   2,
 	},
 	// cloudflare-origin-ca-key
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(v1\.0-[a-f0-9]{24}-[a-f0-9]{146})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(v1\.0-[a-f0-9]{24}-[a-f0-9]{146})`),
 		literals:   []string{"v1.0-"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// databricks-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(dapi[a-f0-9]{32}(?:-\d)?)`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(dapi[a-f0-9]{32}(?:-\d)?)`),
 		literals:   []string{"dapi"},
 		wholeToken: true,
 		minEntropy: 3,
 	},
 	// digitalocean-access-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(doo_v1_[a-f0-9]{64})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(doo_v1_[a-f0-9]{64})`),
 		literals:   []string{"doo_v1_"},
 		wholeToken: true,
 		minEntropy: 3,
 	},
 	// digitalocean-pat
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(dop_v1_[a-f0-9]{64})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(dop_v1_[a-f0-9]{64})`),
 		literals:   []string{"dop_v1_"},
 		wholeToken: true,
 		minEntropy: 3,
 	},
 	// digitalocean-refresh-token
 	{
-		re:           regexp.MustCompile(`(?i)(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(dor_v1_[a-f0-9]{64})`),
+		re:           regexp.MustCompile(`(?i)(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(dor_v1_[a-f0-9]{64})`),
 		foldLiterals: []string{"dor_v1_"},
 		wholeToken:   true,
 	},
 	// doppler-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(dp\.pt\.(?i)[a-z0-9]{43})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(dp\.pt\.(?i)[a-z0-9]{43})`),
 		literals:   []string{"dp.pt."},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// duffel-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(duffel_(?:test|live)_(?i)[a-z0-9_\-=]{43})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(duffel_(?:test|live)_(?i)[a-z0-9_\-=]{43})`),
 		literals:   []string{"duffel_"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// dynatrace-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(dt0c01\.(?i)[a-z0-9]{24}\.[a-z0-9]{64})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(dt0c01\.(?i)[a-z0-9]{24}\.[a-z0-9]{64})`),
 		literals:   []string{"dt0c01."},
 		wholeToken: true,
 		minEntropy: 4,
 	},
 	// easypost-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(EZAK(?i)[a-z0-9]{54})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(EZAK(?i)[a-z0-9]{54})`),
 		literals:   []string{"EZAK"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// easypost-test-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(EZTK(?i)[a-z0-9]{54})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(EZTK(?i)[a-z0-9]{54})`),
 		literals:   []string{"EZTK"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// facebook-page-access-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(EAA[MC](?i)[a-z0-9]{100,})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(EAA[MC](?i)[a-z0-9]{100,})`),
 		literals:   []string{"EAA"},
 		wholeToken: true,
 		minEntropy: 4,
 	},
 	// flutterwave-encryption-key
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(FLWSECK_TEST-(?i)[a-h0-9]{12})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(FLWSECK_TEST-(?i)[a-h0-9]{12})`),
 		literals:   []string{"FLWSECK_TEST-"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// flutterwave-secret-key
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(FLWSECK_TEST-(?i)[a-h0-9]{32}-X)`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(FLWSECK_TEST-(?i)[a-h0-9]{32}-X)`),
 		literals:   []string{"FLWSECK_TEST-"},
 		wholeToken: true,
 		minEntropy: 2,
@@ -214,14 +214,14 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// gitlab-cicd-job-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glcbt-[0-9a-zA-Z]{1,5}_[0-9a-zA-Z_-]{20})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glcbt-[0-9a-zA-Z]{1,5}_[0-9a-zA-Z_-]{20})`),
 		literals:   []string{"glcbt-"},
 		wholeToken: true,
 		minEntropy: 3,
 	},
 	// gitlab-feature-flag-client-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glffct-[0-9a-zA-Z_\-]{20})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glffct-[0-9a-zA-Z_\-]{20})`),
 		literals:   []string{"glffct-"},
 		wholeToken: true,
 		minEntropy: 3,
@@ -229,7 +229,7 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// gitlab-feed-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glft-[0-9a-zA-Z_\-]{20})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glft-[0-9a-zA-Z_\-]{20})`),
 		literals:   []string{"glft-"},
 		wholeToken: true,
 		minEntropy: 3,
@@ -237,7 +237,7 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// gitlab-incoming-mail-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glimt-[0-9a-zA-Z_\-]{25})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glimt-[0-9a-zA-Z_\-]{25})`),
 		literals:   []string{"glimt-"},
 		wholeToken: true,
 		minEntropy: 3,
@@ -245,7 +245,7 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// gitlab-kubernetes-agent-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glagent-[0-9a-zA-Z_\-]{50})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glagent-[0-9a-zA-Z_\-]{50})`),
 		literals:   []string{"glagent-"},
 		wholeToken: true,
 		minEntropy: 3,
@@ -253,7 +253,7 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// gitlab-oauth-app-secret
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(gloas-[0-9a-zA-Z_\-]{64})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(gloas-[0-9a-zA-Z_\-]{64})`),
 		literals:   []string{"gloas-"},
 		wholeToken: true,
 		minEntropy: 3,
@@ -261,14 +261,14 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// gitlab-rrt
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(GR1348941[\w-]{20})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(GR1348941[\w-]{20})`),
 		literals:   []string{"GR1348941"},
 		wholeToken: true,
 		minEntropy: 3,
 	},
 	// gitlab-scim-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glsoat-[0-9a-zA-Z_\-]{20})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glsoat-[0-9a-zA-Z_\-]{20})`),
 		literals:   []string{"glsoat-"},
 		wholeToken: true,
 		minEntropy: 3,
@@ -276,14 +276,14 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// grafana-cloud-api-token
 	{
-		re:           regexp.MustCompile(`(?i)(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glc_[A-Za-z0-9+/]{32,400}={0,3})`),
+		re:           regexp.MustCompile(`(?i)(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glc_[A-Za-z0-9+/]{32,400}={0,3})`),
 		foldLiterals: []string{"glc_"},
 		wholeToken:   true,
 		minEntropy:   3,
 	},
 	// grafana-service-account-token
 	{
-		re:           regexp.MustCompile(`(?i)(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glsa_[A-Za-z0-9]{32}_[A-Fa-f0-9]{8})`),
+		re:           regexp.MustCompile(`(?i)(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(glsa_[A-Za-z0-9]{32}_[A-Fa-f0-9]{8})`),
 		foldLiterals: []string{"glsa_"},
 		wholeToken:   true,
 		minEntropy:   3,
@@ -303,30 +303,30 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// heroku-api-key-v2
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)((?:HRKU-AA[0-9a-zA-Z_-]{58}))`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)((?:HRKU-AA[0-9a-zA-Z_-]{58}))`),
 		literals:   []string{"HRKU-AA"},
 		wholeToken: true,
 		minEntropy: 4,
 	},
 	// huggingface-access-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(hf_(?i:[a-z]{34}))`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(hf_(?i:[a-z]{34}))`),
 		literals:   []string{"hf_"},
 		wholeToken: true,
 		minEntropy: 2,
-		allow:      []*regexp.Regexp{regexp.MustCompile(`^hf_(?:[A-Z][a-z]+)+$`)},
+		allow:      []*regexp.Regexp{regexp.MustCompile(`^hf_(?:(?:[A-Z][a-z]+)+|[a-z]+|[A-Z]+)$`)},
 	},
 	// huggingface-organization-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(api_org_(?i:[a-z]{34}))`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(api_org_(?i:[a-z]{34}))`),
 		literals:   []string{"api_org_"},
 		wholeToken: true,
 		minEntropy: 2,
-		allow:      []*regexp.Regexp{regexp.MustCompile(`^api_org_(?:[A-Z][a-z]+)+$`)},
+		allow:      []*regexp.Regexp{regexp.MustCompile(`^api_org_(?:(?:[A-Z][a-z]+)+|[a-z]+|[A-Z]+)$`)},
 	},
 	// infracost-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(ico-[a-zA-Z0-9]{32})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(ico-[a-zA-Z0-9]{32})`),
 		literals:   []string{"ico-"},
 		wholeToken: true,
 		minEntropy: 3,
@@ -334,7 +334,7 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// linear-api-key
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(lin_api_(?i)[a-z0-9]{40})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(lin_api_(?i)[a-z0-9]{40})`),
 		literals:   []string{"lin_api_"},
 		wholeToken: true,
 		minEntropy: 2,
@@ -355,63 +355,63 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// openshift-user-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(sha256~[\w-]{43})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(sha256~[\w-]{43})`),
 		literals:   []string{"sha256~"},
 		wholeToken: true,
 		minEntropy: 3.5,
 	},
 	// perplexity-api-key
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pplx-[a-zA-Z0-9]{48})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pplx-[a-zA-Z0-9]{48})`),
 		literals:   []string{"pplx-"},
 		wholeToken: true,
 		minEntropy: 4,
 	},
 	// planetscale-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pscale_tkn_(?i)[\w=\.-]{32,64})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pscale_tkn_(?i)[\w=\.-]{32,64})`),
 		literals:   []string{"pscale_tkn_"},
 		wholeToken: true,
 		minEntropy: 3,
 	},
 	// planetscale-oauth-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pscale_oauth_[\w=\.-]{32,64})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pscale_oauth_[\w=\.-]{32,64})`),
 		literals:   []string{"pscale_oauth_"},
 		wholeToken: true,
 		minEntropy: 3,
 	},
 	// planetscale-password
 	{
-		re:           regexp.MustCompile(`(?i)(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pscale_pw_(?i)[\w=\.-]{32,64})`),
+		re:           regexp.MustCompile(`(?i)(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pscale_pw_(?i)[\w=\.-]{32,64})`),
 		foldLiterals: []string{"pscale_pw_"},
 		wholeToken:   true,
 		minEntropy:   3,
 	},
 	// postman-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(PMAK-(?i)[a-f0-9]{24}\-[a-f0-9]{34})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(PMAK-(?i)[a-f0-9]{24}\-[a-f0-9]{34})`),
 		literals:   []string{"PMAK-"},
 		wholeToken: true,
 		minEntropy: 3,
 	},
 	// prefect-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pnu_[a-zA-Z0-9]{36})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pnu_[a-zA-Z0-9]{36})`),
 		literals:   []string{"pnu_"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// pulumi-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pul-[a-f0-9]{40})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pul-[a-f0-9]{40})`),
 		literals:   []string{"pul-"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// pypi-upload-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pypi-AgEIcHlwaS5vcmc[\w-]{50,1000})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(pypi-AgEIcHlwaS5vcmc[\w-]{50,1000})`),
 		literals:   []string{"pypi-AgEIcHlwaS5vcmc"},
 		wholeToken: true,
 		minEntropy: 3,
@@ -440,70 +440,70 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// sendinblue-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(xkeysib-[a-f0-9]{64}\-(?i)[a-z0-9]{16})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(xkeysib-[a-f0-9]{64}\-(?i)[a-z0-9]{16})`),
 		literals:   []string{"xkeysib-"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// sentry-org-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(sntrys_eyJpYXQiO[a-zA-Z0-9+/]{10,200}(?:LCJyZWdpb25fdXJs|InJlZ2lvbl91cmwi|cmVnaW9uX3VybCI6)[a-zA-Z0-9+/]{10,200}={0,2}_[a-zA-Z0-9+/]{43})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(sntrys_eyJpYXQiO[a-zA-Z0-9+/]{10,200}(?:LCJyZWdpb25fdXJs|InJlZ2lvbl91cmwi|cmVnaW9uX3VybCI6)[a-zA-Z0-9+/]{10,200}={0,2}_[a-zA-Z0-9+/]{43})`),
 		literals:   []string{"sntrys_eyJpYXQiO"},
 		wholeToken: true,
 		minEntropy: 4.5,
 	},
 	// sentry-user-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(sntryu_[a-f0-9]{64})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(sntryu_[a-f0-9]{64})`),
 		literals:   []string{"sntryu_"},
 		wholeToken: true,
 		minEntropy: 3.5,
 	},
 	// shippo-api-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(shippo_(?:live|test)_[a-fA-F0-9]{40})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(shippo_(?:live|test)_[a-fA-F0-9]{40})`),
 		literals:   []string{"shippo_"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// shopify-access-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(shpat_[a-fA-F0-9]{32})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(shpat_[a-fA-F0-9]{32})`),
 		literals:   []string{"shpat_"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// shopify-custom-access-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(shpca_[a-fA-F0-9]{32})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(shpca_[a-fA-F0-9]{32})`),
 		literals:   []string{"shpca_"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// shopify-private-app-access-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(shppa_[a-fA-F0-9]{32})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(shppa_[a-fA-F0-9]{32})`),
 		literals:   []string{"shppa_"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// shopify-shared-secret
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(shpss_[a-fA-F0-9]{32})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(shpss_[a-fA-F0-9]{32})`),
 		literals:   []string{"shpss_"},
 		wholeToken: true,
 		minEntropy: 2,
 	},
 	// slack-config-access-token
 	{
-		re:           regexp.MustCompile(`(?i)(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(xoxe.xox[bp]-\d-[A-Z0-9]{163,166})`),
+		re:           regexp.MustCompile(`(?i)(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(xoxe.xox[bp]-\d-[A-Z0-9]{163,166})`),
 		foldLiterals: []string{"xoxe"},
 		wholeToken:   true,
 		minEntropy:   2,
 	},
 	// slack-config-refresh-token
 	{
-		re:           regexp.MustCompile(`(?i)(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(xoxe-\d-[A-Z0-9]{146})`),
+		re:           regexp.MustCompile(`(?i)(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(xoxe-\d-[A-Z0-9]{146})`),
 		foldLiterals: []string{"xoxe-"},
 		wholeToken:   true,
 		minEntropy:   2,
@@ -518,21 +518,21 @@ var gitleaksSecretPatterns = []secretPattern{
 	},
 	// twilio-api-key
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(SK[0-9a-fA-F]{32})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(SK[0-9a-fA-F]{32})`),
 		literals:   []string{"SK"},
 		wholeToken: true,
 		minEntropy: 3,
 	},
 	// vault-batch-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(hvb\.[\w-]{138,300})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(hvb\.[\w-]{138,300})`),
 		literals:   []string{"hvb."},
 		wholeToken: true,
 		minEntropy: 4,
 	},
 	// vault-service-token
 	{
-		re:         regexp.MustCompile(`(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(hvs\.[\w-]{90,120})`),
+		re:         regexp.MustCompile(`(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)(hvs\.[\w-]{90,120})`),
 		literals:   []string{"hvs."},
 		wholeToken: true,
 		minEntropy: 3.5,

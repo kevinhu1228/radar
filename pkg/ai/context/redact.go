@@ -73,6 +73,11 @@ var highConfidenceSecretPatterns = slices.Concat([]secretPattern{
 	// JWTs whole, before a provider rule can take their signature for a
 	// token (a Square EAAA… signature left the header and claims shown).
 	newSecretPattern(tokenStartAfterBackslash+`(eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})`, "eyJ"), // JWTs
+	// Whole values: a provider rule could otherwise take a part after a
+	// '/' or '+' for a token and leave the rest of the key shown
+	// (aws_secret_access_key=…/LTAI…+rest).
+	newFoldSecretPattern(`(?i)(aws_?secret_?access_?key["']?[ \t]*[=:][ \t]*["']?)([A-Za-z0-9/+]{40,}=*)`, "secret"), // AWS secret access keys
+	azureAccountKeyPattern, // Azure connection-string keys
 },
 	// gitleaks' rules next: each matches one provider's whole token, which
 	// a generic rule (Bearer, below) could cut short and leave its rest
@@ -89,11 +94,10 @@ var highConfidenceSecretPatterns = slices.Concat([]secretPattern{
 		newSecretPattern(`ghr_[A-Za-z0-9]{36,}`, "ghr_"),                                                   // GitHub refresh tokens
 		newSecretPattern(`github_pat_[A-Za-z0-9_]{22,}`, "github_pat_"),                                    // GitHub fine-grained PATs
 		gitlabTokenPattern, // GitLab personal, deploy, runner and pipeline-trigger tokens, with a routable suffix
-		newSecretPattern(tokenStartAfterBackslash+`(AIza[0-9A-Za-z_-]{35})`, "AIza"),                   // Google API keys
-		newSecretPattern(tokenStartAfterBackslash+`(SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43})`, "SG."), // SendGrid API keys
-		newSecretPattern(tokenStart+`(npm_[A-Za-z0-9]{36})`, "npm_"),                                   // npm access tokens
-		azureAccountKeyPattern, // Azure connection-string keys
-		newSecretPattern(`(?:AKIA|ASIA)[A-Z0-9]{16}`, "AKIA", "ASIA"), // AWS access key IDs
+		newSecretPattern(tokenStartAfterBackslash+`(AIza[0-9A-Za-z_-]{35})`, "AIza"),                                                                                        // Google API keys
+		newSecretPattern(tokenStartAfterBackslash+`(SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43})`, "SG."),                                                                      // SendGrid API keys
+		newSecretPattern(tokenStart+`(npm_[A-Za-z0-9]{36})`, "npm_"),                                                                                                        // npm access tokens
+		newSecretPattern(`(?:AKIA|ASIA)[A-Z0-9]{16}`, "AKIA", "ASIA"),                                                                                                       // AWS access key IDs
 		newFoldSecretPattern(`(?i)bearer\s+(?:[A-Za-z0-9\-._~+/]*\[REDACTED\](?:\[REDACTED\]|[A-Za-z0-9\-._~+/=])*|[A-Za-z0-9\-._~+/]{20,}[A-Za-z0-9\-._~+/=]*)`, "bearer"), // Bearer tokens
 		newSecretPattern(tokenStartAfterBackslash+`(xox[abposr]-[A-Za-z0-9-]{10,})`, "xox"),                                                                                 // Slack tokens
 		newSecretPattern(tokenStartAfterBackslash+`(xapp-[A-Za-z0-9-]{10,})`, "xapp-"),                                                                                      // Slack app-level tokens
@@ -101,7 +105,6 @@ var highConfidenceSecretPatterns = slices.Concat([]secretPattern{
 		newSecretPattern(tokenStartAfterBackslash+`(sk_(?:live|test)_[A-Za-z0-9]{16,})`, "sk_live_", "sk_test_"),                                                            // Stripe secret/restricted keys
 		newSecretPattern(tokenStart+`(rk_(?:live|test)_[A-Za-z0-9]{16,})`, "rk_live_", "rk_test_"),
 		newSecretPattern(tokenStartAfterBackslash+`(whsec_[A-Za-z0-9+/=]{20,})`, "whsec_"),                                          // Stripe webhook secrets
-		newFoldSecretPattern(`(?i)(aws_?secret_?access_?key["']?[ \t]*[=:][ \t]*["']?)([A-Za-z0-9/+]{40,}=*)`, "secret"),            // AWS secret access keys
 		newFoldSecretPattern(`(?i)((?:password|passwd|passphrase)[=:][ \t]*)("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\S+)`, "pass"), // password= values on the same line, any length
 		newFoldSecretPattern(`(?i)((?:password|passwd|passphrase)[=:][ \t]*\r?\n\s*)(\S{8,})`, "pass"),                              // password: then a value on a later line
 		newSecretPattern(`\$(?:apr1|2[aby]|5|6)\$[./A-Za-z0-9$]{8,}`, "$"),                                                          // htpasswd/crypt hashes (basicAuth users)

@@ -31,6 +31,7 @@ import (
 	"regexp/syntax"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/BurntSushi/toml"
 )
@@ -153,6 +154,11 @@ type allowlist struct {
 // It ignores the rule's (?i).
 const boundary = `(?-i:^|[^\w\\]|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)`
 
+// boundaryAfterBackslash is boundary and after a '\\', for a token whose
+// first letter is not b, f, n, r, t or u: a '\\' before it starts no JSON
+// escape, so it is a literal backslash (C:\\\\cache\\\\shpat_… in JSON).
+const boundaryAfterBackslash = `(?-i:^|\W|\\[nrt]|\\u00(?:26|3[ceCE])|(?:\x1b|\\u001[bB])\[[0-9;:]*m)`
+
 // gitleaks' end checks, which wholeToken replaces.
 var gitleaksEnds = []string{
 	`(?:[\x60'"\s;]|\\[nr]|$)`,
@@ -206,10 +212,11 @@ var extraAllow = map[string][]string{
 	"gitlab-oauth-app-secret":          {kubernetesName},
 	"gitlab-scim-token":                {kubernetesName},
 	"scalingo-api-token":               {kubernetesName},
-	// Tokens of 34 random letters: a CamelCase name is a code identifier
-	// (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.from_pretrained).
-	"huggingface-access-token":           {`^hf_(?:[A-Z][a-z]+)+$`},
-	"huggingface-organization-api-token": {`^api_org_(?:[A-Z][a-z]+)+$`},
+	// Tokens of 34 random letters: a CamelCase or single-case name is a
+	// code identifier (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.from_pretrained).
+	// Random letters are single-case by 1 in 2^33.
+	"huggingface-access-token":           {`^hf_(?:(?:[A-Z][a-z]+)+|[a-z]+|[A-Z]+)$`},
+	"huggingface-organization-api-token": {`^api_org_(?:(?:[A-Z][a-z]+)+|[a-z]+|[A-Z]+)$`},
 	// Tokens of mixed case: in hex of one case, a file's content hash
 	// (/assets/ico-9f86d081884c7d659a2feaa0c55ad015.svg).
 	"infracost-api-token": {`^ico-(?:[0-9a-f]{32}|[0-9A-F]{32})$`},
@@ -295,7 +302,23 @@ func convert(r rule) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	full := fold + boundary + token
+	prefix := literalPrefix(token)
+	if !isASCII(prefix) {
+		return "", fmt.Errorf("literal prefix %q: the pre-check needs ASCII", prefix)
+	}
+	// JSON's escape letters are lower case; a rule ignoring case may
+	// start with either.
+	start := boundary
+	if prefix != "" {
+		first := rune(prefix[0])
+		if fold != "" {
+			first = unicode.ToLower(first)
+		}
+		if !strings.ContainsRune("bfnrtu", first) {
+			start = boundaryAfterBackslash
+		}
+	}
+	full := fold + start + token
 	re, err := regexp.Compile(full)
 	if err != nil {
 		return "", err
@@ -334,7 +357,7 @@ func convert(r rule) (string, error) {
 	// gitleaks' keywords used: they are a hint, not always in every match
 	// (slack-config-access-token's regex has "xoxe.xox" with any character
 	// for the '.', its keyword "xoxe.xoxb-").
-	if prefix := literalPrefix(token); len(prefix) >= 2 && fold == "" {
+	if len(prefix) >= 2 && fold == "" {
 		fmt.Fprintf(&b, "\t\tliterals: []string{%q},\n", prefix)
 	} else if len(prefix) >= 3 {
 		fmt.Fprintf(&b, "\t\tfoldLiterals: []string{%q},\n", strings.ToLower(prefix))

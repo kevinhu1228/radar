@@ -95,6 +95,13 @@ func TestGitleaksRules(t *testing.T) {
 		`{"m":"x\nabc1Q~` + mixed(32) + `"}`:                      `{"m":"x\n[REDACTED]"}`,
 		// A JWT whose signature has a provider token's shape is redacted whole.
 		"eyJhbGciOiJIUzI1NiJ9" + ".eyJzdWIiOiJ1c2VyIn0.EAAAAbCdEfGhIjKlMnOpQrStUvWxYz0123456789abc": "[REDACTED]",
+		// Whole keys before provider rules: a part after '/' or '+' is no token.
+		"aws_secret_access_key=Ab1+Cd2/LTAI" + "0123456789abcdefghij+Ef3Gh4Ij":   "aws_secret_access_key=[REDACTED]",
+		"AccountKey=Ab1+Cd2/LTAI" + "0123456789abcdefghij+Ef3Gh4Ij5Kl6Mn7==;x=1": "AccountKey=[REDACTED];x=1",
+		// After a literal backslash, JSON's \\.
+		`{"msg":"C:\\cache\\shpat_` + "0123456789abcdef0123456789abcdef" + `"}`: `{"msg":"C:\\cache\\[REDACTED]"}`,
+		// Single-case names after hf_ are identifiers.
+		"hf_" + "downloadpretrainedmodelweightsfile": "hf_" + "downloadpretrainedmodelweightsfile",
 		// An upper-case hex asset hash is no Infracost token.
 		"GET /assets/ico-9F86D081884C7D659A2FEAA0C55AD015.svg HTTP/1.1 200": "GET /assets/ico-9F86D081884C7D659A2FEAA0C55AD015.svg HTTP/1.1 200",
 		// Stripe names: radar's own rule takes 16 characters or more.

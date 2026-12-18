@@ -14,7 +14,17 @@ func TestConvert(t *testing.T) {
 		{
 			name: "word boundary and end replaced",
 			rule: rule{ID: "a", Regex: `\b(pul-[a-f0-9]{40})(?:[\x60'"\s;]|\\[nr]|$)`, Keywords: []string{"pul-"}},
-			want: []string{"`(?-i:^|[^\\w\\\\]|\\\\[nrt]|\\\\u00(?:26|3[ceCE])|(?:\\x1b|\\\\u001[bB])\\[[0-9;:]*m)(pul-[a-f0-9]{40})`),", `literals: []string{"pul-"}`, "wholeToken: true"},
+			want: []string{"`(?-i:^|\\W|\\\\[nrt]|\\\\u00(?:26|3[ceCE])|(?:\\x1b|\\\\u001[bB])\\[[0-9;:]*m)(pul-[a-f0-9]{40})`),", `literals: []string{"pul-"}`, "wholeToken: true"},
+		},
+		{
+			name: "a case-insensitive token starting with an escape letter in upper case",
+			rule: rule{ID: "u", Regex: `(?i)\b(Tok_[a-z0-9]{20})`, Keywords: []string{"tok_"}},
+			want: []string{"`(?i)(?-i:^|[^\\w\\\\]|"},
+		},
+		{
+			name: "a token starting with an escape letter: never after a backslash",
+			rule: rule{ID: "t", Regex: `\b(tk-us-[a-f0-9]{40})`, Keywords: []string{"tk-us-"}},
+			want: []string{"`(?-i:^|[^\\w\\\\]|"},
 		},
 		{
 			name: "no group: the whole rule is the token",
@@ -96,6 +106,7 @@ func TestConvertRefuses(t *testing.T) {
 		"unknown end check":  {ID: "f", Regex: `\babc[0-9]{8}(?:[^0-9]|$)`, Keywords: []string{"abc"}},
 		"end word boundary":  {ID: "g", Regex: `abc[0-9]{8}(?:x|\b)`, Keywords: []string{"abc"}},
 		"short keyword":      {ID: "h", Regex: `[0-9]{40}x`, Keywords: []string{"x"}},
+		"non-ASCII prefix":   {ID: "k", Regex: `ébc[0-9]{40}`, Keywords: []string{"bc"}},
 		"non-ASCII keyword":  {ID: "i", Regex: `[0-9]{40}é`, Keywords: []string{"é1"}},
 		"override mismatch":  {ID: "aws-amazon-bedrock-api-key-short-lived", Regex: `bedrock-api-key-Zm9v`, Keywords: []string{"bedrock"}},
 	} {
